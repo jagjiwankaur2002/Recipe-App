@@ -6,7 +6,7 @@ const Navbar = ({ onSearch, searchTerm }) => {
   return (
     <nav className="navbar">
       <Link to="/" className="logo">🍳 RecipeApp</Link>
-      <SearchBar onSearch={onSearch} searchTerm={searchTerm} ms-2/>
+      <SearchBar onSearch={onSearch} searchTerm={searchTerm} />
     </nav>
   );
 };

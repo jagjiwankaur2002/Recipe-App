@@ -1,9 +1,9 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './Components/Navbar';
-import Home from './Pages/home';
+import Home from './Home';
+import CuisineList from './Pages/CuisineList';
 import RecipeDetail from './Pages/RecipeDetails';
-import RecipeCard from './Components/RecipeCard';
 import './App.css';
 
 function App() {
@@ -12,6 +12,7 @@ function App() {
    
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/cuisine/:cuisine" element={<CuisineList />} />
         <Route path="/recipe/:id" element={<RecipeDetail />} />
       </Routes>
     </Router>
