@@ -1,41 +1,46 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-const SearchBar = ({ onSearch, searchTerm }) => {
+const SearchBar = ({ onSearch, defaultValue = '' }) => {
+  const [value, setValue] = useState(defaultValue);
+
+  const onClear = () => {
+    setValue('');
+    if (typeof onSearch === 'function') onSearch('');
+  };
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    if (typeof onSearch === 'function') onSearch(value);
+  };
+
   return (
-    <div style={{ position: 'relative', width: '100%', maxWidth: '400px' }}>
+    <form className="search" onSubmit={onSubmit} role="search">
       <input
+        className="search-input"
         type="text"
-        placeholder="Search recipes..."
-        value={searchTerm || ''}
-        onChange={(e) => onSearch(e.target.value)}
-        style={{
-          width: '100%',
-          padding: '12px 45px 12px 15px',
-          borderRadius: '25px',
-          border: '1px solid #ddd',
-          outline: 'none',
-          fontSize: '1rem'
-        }}
+        placeholder="Search dishes..."
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
       />
-      {searchTerm && (
-        <button
-          onClick={() => onSearch('')}
-          style={{
-            position: 'absolute',
-            right: '15px',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: '#888',
-            fontSize: '1.2rem'
-          }}
-        >
-          
+
+      <div className="search-actions">
+        {value && (
+          <button
+            type="button"
+            className="search-clear"
+            onClick={onClear}
+            aria-label="Clear search"
+            title="Clear"
+          >
+            ×
+          </button>
+        )}
+
+        <button type="submit" className="search-go" aria-label="Search" title="Search">
+          <span aria-hidden="true">🔎</span>
         </button>
-      )}
-    </div>
+      </div>
+    </form>
   );
 };
 

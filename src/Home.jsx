@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import CuisineCard from './Components/Cusiniecard';
 import RecipeCard from './Components/RecipeCard';
 import Navbar from './Components/Navbar';
@@ -8,64 +8,54 @@ const Home = () => {
   const [cuisines, setCuisines] = useState([]);
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchParams] = useSearchParams();
+  const query = (searchParams.get('q') || '').trim();
 
-  // Fetch cuisines and random recipes on load
   useEffect(() => {
-    fetchData();
-  }, []);
+    const fetchData = async () => {
+      setLoading(true);
 
-const fetchData = async (query = '') => {
-  setLoading(true);
+      try {
+        const cuisinesRes = await fetch('https://www.themealdb.com/api/json/v1/1/categories.php');
+        const cuisinesData = await cuisinesRes.json();
+        setCuisines(cuisinesData.categories || []);
 
-  try {
-    // Fetch cuisines
- const cuisinesRes = await fetch('https://www.themealdb.com/api/json/v1/1/categories.php');
-    const cuisinesData = await cuisinesRes.json();
+        if (query) {
+          const recipesRes = await fetch(
+            `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(query)}`
+          );
+          const recipesData = await recipesRes.json();
+          const meals = recipesData.meals || [];
 
-    let recipesData;
+          const exact = meals.filter(
+            (m) => String(m.strMeal).trim().toLowerCase() === query.toLowerCase()
+          );
 
-    if (query) {
-      // Search recipes
-      const recipesRes = await fetch(
-        `https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`
-      );
-      recipesData = await recipesRes.json();
-      setRecipes(recipesData.meals || []);
-    } else {
-      // Fetch 12 random recipes
-      const requests = [];
+          setRecipes(exact.length > 0 ? exact : meals);
+        } else {
+          const requests = [];
+          for (let i = 0; i < 12; i++) {
+            requests.push(fetch('https://www.themealdb.com/api/json/v1/1/random.php'));
+          }
 
-      for (let i = 0; i < 12; i++) {
-        requests.push(
-          fetch('https://www.themealdb.com/api/json/v1/1/random.php')
-        );
+          const responses = await Promise.all(requests);
+          const data = await Promise.all(responses.map((res) => res.json()));
+          const meals = data.map((item) => item.meals[0]);
+          setRecipes(meals);
+        }
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
       }
+    };
 
-      const responses = await Promise.all(requests);
-      const data = await Promise.all(responses.map(res => res.json()));
-
-      const meals = data.map(item => item.meals[0]);
-      setRecipes(meals);
-    }
-
-    setCuisines(cuisinesData.categories || []);
-  } catch (error) {
-    console.error("Error fetching data:", error);
-  } finally {
-    setLoading(false);
-  }
-};
-
-
-  const handleSearch = (term) => {
-    setSearchTerm(term);
-    fetchData(term);
-  };
+    fetchData();
+  }, [query]);
 
   return (
     <div className="container">
-      <Navbar onSearch={handleSearch} searchTerm={searchTerm} />
+      <Navbar />
       
       <div style={{ textAlign: 'center', 
         marginBottom: '30px' }}>
@@ -78,7 +68,7 @@ const fetchData = async (query = '') => {
       ) : (
         <>
           {/* Cuisines Section */}
-          {!searchTerm && (
+          {!query && (
             <div style={{ marginBottom: '40px' }}>
               <h2 style={{ marginBottom: '20px' }}>Browse by Cuisine</h2>
               <div className="cuisine-grid">
@@ -93,7 +83,7 @@ const fetchData = async (query = '') => {
           {/* Recipes Section */}
           <div>
             <h2 style={{ marginBottom: '20px' }}>
-              {searchTerm ? `Search Results for "${searchTerm}"` : 'Popular Recipes'}
+              {query ? `Results for "${query}"` : 'Popular Recipes'}
             </h2>
             <div className="recipe-grid ">
               {recipes.length > 0 ? (
@@ -101,7 +91,9 @@ const fetchData = async (query = '') => {
                   <RecipeCard key={recipe.idMeal} recipe={recipe} />
                 ))
               ) : (
-                <div className="loading">No recipes found.</div>
+                <div className="loading">
+                  {query ? 'No recipes found. Try the full dish name.' : 'No recipes found.'}
+                </div>
               )}
             </div>
           </div>

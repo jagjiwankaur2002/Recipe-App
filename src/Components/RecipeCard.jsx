@@ -11,7 +11,7 @@ const RecipeCard = ({ recipe }) => {
       />
       <div className="card-content">
         <h3 className="card-title">{recipe.strMeal}</h3>
-        <p className="card-category">{recipe.strCategory}</p>
+        <p className="card-category">{recipe.strCategory || 'Recipe'}</p>
       </div>
     </Link>
   );

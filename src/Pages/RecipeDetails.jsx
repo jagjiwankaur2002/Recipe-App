@@ -6,7 +6,6 @@ const RecipeDetail = () => {
   const { id } = useParams();
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     fetchRecipe();
@@ -25,10 +24,6 @@ const RecipeDetail = () => {
     }
   };
 
-  const handleSearch = (term) => {
-    setSearchTerm(term);
-  };
-
   if (loading) return <div className="loading">Loading recipe details...</div>;
   if (!recipe) return <div className="loading">Recipe not found</div>;
 
@@ -45,7 +40,7 @@ const RecipeDetail = () => {
 
   return (
     <div className="container">
-      <Navbar onSearch={handleSearch} searchTerm={searchTerm} />
+      <Navbar />
       
       <div className="recipe-detail">
         <img 

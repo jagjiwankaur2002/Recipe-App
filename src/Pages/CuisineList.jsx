@@ -7,7 +7,6 @@ const CuisineList = () => {
   const { cuisine } = useParams();
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     fetchCuisineRecipes();
@@ -34,14 +33,9 @@ const CuisineList = () => {
     }
   };
 
-  const handleSearch = (term) => {
-    setSearchTerm(term);
-    fetchCuisineRecipes(term);
-  };
-
   return (
     <div className="container">
-      <Navbar onSearch={handleSearch} searchTerm={searchTerm} />
+      <Navbar />
       
       <div style={{ textAlign: 'center', marginBottom: '30px' }}>
         <Link to="/" className="back-btn">← Back to Home</Link>
